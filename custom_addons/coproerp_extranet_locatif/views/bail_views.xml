@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_bail_form_extranet" model="ir.ui.view">
+        <field name="name">coproerp.locatif.bail.form.extranet</field>
+        <field name="model">coproerp.locatif.bail</field>
+        <field name="inherit_id" ref="coproerp_locatif.view_bail_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/field[@name='etat']" position="before">
+                <button name="action_donner_acces_extranet" type="object" string="Donner accès à l'extranet"
+                        invisible="etat == 'brouillon' or extranet_locataire"/>
+                <button name="action_retirer_acces_extranet" type="object" string="Retirer l'accès à l'extranet"
+                        invisible="not extranet_locataire"
+                        confirm="Les locataires ne verront plus ce bail sur l'extranet. Continuer ?"/>
+            </xpath>
+            <xpath expr="//field[@name='garant_ids']" position="after">
+                <field name="extranet_accord_date"/>
+                <field name="extranet_locataire" readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

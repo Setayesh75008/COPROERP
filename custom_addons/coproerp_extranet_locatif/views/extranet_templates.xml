@@ -1,0 +1,363 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+
+    <!-- Lien vers la gestion locative dans le menu de l'espace copropriétaire -->
+    <template id="extranet_layout_lien_locatif" inherit_id="coproerp_extranet.extranet_layout"
+              name="Extranet : lien vers la gestion locative">
+        <xpath expr="//nav[hasclass('o_ext_menu')]/a[@href='/extranet/compte']" position="before">
+            <a t-if="locatif_acces" href="/extranet/location">
+                <i class="fa fa-home fa-fw"/> Gestion locative</a>
+        </xpath>
+    </template>
+
+    <!-- ================================================================== -->
+    <!-- Mise en page de l'espace de gestion locative                       -->
+    <!-- ================================================================== -->
+    <template id="locatif_layout" name="Extranet gestion locative : mise en page">
+        <t t-call="portal.portal_layout">
+            <t t-set="no_breadcrumbs" t-value="True"/>
+            <div class="o_coproerp_extranet row g-0">
+                <aside class="col-12 col-lg-3 o_ext_sidebar">
+                    <div class="o_ext_identite">
+                        <div class="o_ext_nom" t-out="partner.name"/>
+                        <div class="o_ext_qualite">
+                            <t t-if="est_bailleur">Propriétaire bailleur</t>
+                            <t t-if="est_bailleur and est_locataire"> · </t>
+                            <t t-if="est_locataire">Locataire</t>
+                        </div>
+                    </div>
+                    <nav class="o_ext_menu">
+                        <a href="/extranet/location" t-attf-class="#{'active' if ext_page == 'loc_tableau' else ''}">
+                            <i class="fa fa-home fa-fw"/> Tableau de bord</a>
+                        <t t-if="est_bailleur">
+                            <div class="o_ext_menu_titre"><i class="fa fa-briefcase fa-fw"/> Espace bailleur</div>
+                            <a href="/extranet/location/biens" t-attf-class="o_ext_sous #{'active' if ext_page == 'loc_biens' else ''}">
+                                Mes biens</a>
+                            <a href="/extranet/location/comptes-rendus" t-attf-class="o_ext_sous #{'active' if ext_page == 'loc_crg' else ''}">
+                                Comptes rendus de gestion</a>
+                            <a href="/extranet/location/virements" t-attf-class="o_ext_sous #{'active' if ext_page == 'loc_virements' else ''}">
+                                Virements reçus</a>
+                            <a href="/extranet/location/factures" t-attf-class="o_ext_sous #{'active' if ext_page == 'loc_factures' else ''}">
+                                Factures payées</a>
+                            <a href="/extranet/location/revenus-fonciers" t-attf-class="o_ext_sous #{'active' if ext_page == 'loc_revenus' else ''}">
+                                Revenus fonciers</a>
+                        </t>
+                        <t t-if="est_locataire">
+                            <div class="o_ext_menu_titre"><i class="fa fa-key fa-fw"/> Espace locataire</div>
+                            <a href="/extranet/location/loyers" t-attf-class="o_ext_sous #{'active' if ext_page == 'loc_loyers' else ''}">
+                                Loyers et quittances</a>
+                            <a href="/extranet/location/bail" t-attf-class="o_ext_sous #{'active' if ext_page == 'loc_bail' else ''}">
+                                Mon bail et ses documents</a>
+                        </t>
+                        <a t-if="a_copro" href="/extranet"><i class="fa fa-building-o fa-fw"/> Espace copropriétaire</a>
+                        <a href="/web/session/logout?redirect=/extranet/connexion">
+                            <i class="fa fa-sign-out fa-fw"/> Déconnexion</a>
+                    </nav>
+                </aside>
+                <main class="col-12 col-lg-9 o_ext_contenu">
+                    <t t-if="message">
+                        <div t-attf-class="alert alert-#{message[0]}" role="alert" t-out="message[1]"/>
+                    </t>
+                    <t t-out="0"/>
+                </main>
+            </div>
+        </t>
+    </template>
+
+    <template id="page_locatif_sans_acces" name="Extranet gestion locative : aucun accès">
+        <t t-call="portal.portal_layout">
+            <t t-set="no_breadcrumbs" t-value="True"/>
+            <div class="o_coproerp_extranet p-4">
+                <h2>Gestion locative</h2>
+                <div class="alert alert-warning mt-3">
+                    Aucun mandat de gestion ni aucun bail n'est ouvert sur votre compte pour le moment.
+                    Contactez votre gestionnaire.
+                </div>
+                <a t-if="a_copro" href="/extranet" class="btn btn-primary">Espace copropriétaire</a>
+            </div>
+        </t>
+    </template>
+
+    <!-- ================================================================== -->
+    <!-- Tableau de bord                                                     -->
+    <!-- ================================================================== -->
+    <template id="page_locatif_tableau" name="Extranet gestion locative : tableau de bord">
+        <t t-call="coproerp_extranet_locatif.locatif_layout">
+            <h2 class="o_ext_titre">Tableau de bord</h2>
+
+            <t t-if="est_bailleur">
+                <h5 class="o_ext_immeuble_entete">Vos biens en gestion</h5>
+                <div class="row g-3 mb-4">
+                    <t t-foreach="situations" t-as="s">
+                        <div class="col-md-6">
+                            <a href="/extranet/location/comptes-rendus" class="o_ext_solde d-block text-decoration-none">
+                                <div class="o_ext_solde_label">
+                                    <t t-if="len(situations) &gt; 1"><t t-out="s[0].name"/> – </t>
+                                    Disponible à vous virer au <t t-out="fmt_date(today)"/>
+                                </div>
+                                <div class="o_ext_solde_montant" t-out="fmt_eur(s[1]['disponible'])"/>
+                                <div class="o_ext_solde_sens">
+                                    Solde de votre compte : <t t-out="fmt_eur(s[1]['solde'])"/>
+                                    <t t-if="s[1]['impayes']">, dont <t t-out="fmt_eur(s[1]['impayes'])"/> de loyers non encore payés</t>
+                                </div>
+                                <div class="o_ext_solde_lien">Vos comptes rendus de gestion <i class="fa fa-arrow-circle-right"/></div>
+                            </a>
+                        </div>
+                    </t>
+                    <div class="col-md-6">
+                        <div class="o_ext_carte h-100">
+                            <div t-if="dernier_crg" class="mb-2">
+                                <div class="text-muted small">Dernier compte rendu de gestion</div>
+                                <a t-attf-href="/extranet/location/compte-rendu/#{dernier_crg.id}">
+                                    <i class="fa fa-file-pdf-o me-1"/>Du <t t-out="fmt_date(dernier_crg.date_debut)"/>
+                                    au <t t-out="fmt_date(dernier_crg.date_fin)"/></a>
+                            </div>
+                            <div t-if="dernier_virement">
+                                <div class="text-muted small">Dernier virement</div>
+                                <b t-out="fmt_eur(dernier_virement.montant)"/> le <t t-out="fmt_date(dernier_virement.date)"/>
+                            </div>
+                            <p t-if="not (dernier_crg or dernier_virement)" class="mb-0">
+                                Votre premier compte rendu de gestion sera publié ici à la fin de la période.</p>
+                        </div>
+                    </div>
+                </div>
+            </t>
+
+            <t t-if="est_locataire">
+                <h5 class="o_ext_immeuble_entete">Votre location</h5>
+                <div class="row g-3">
+                    <div class="col-md-6">
+                        <a href="/extranet/location/loyers" class="o_ext_solde d-block text-decoration-none">
+                            <div class="o_ext_solde_label">Restant dû au <t t-out="fmt_date(today)"/></div>
+                            <div class="o_ext_solde_montant" t-out="fmt_eur(max(reste_du, 0.0))"/>
+                            <div class="o_ext_solde_sens">
+                                <t t-if="reste_du &gt; 0.005">à régler</t>
+                                <t t-elif="reste_du &lt; -0.005"><t t-out="fmt_eur(-reste_du)"/> en votre faveur</t>
+                                <t t-else="">à jour</t>
+                            </div>
+                            <div class="o_ext_solde_lien">Vos avis et vos quittances <i class="fa fa-arrow-circle-right"/></div>
+                        </a>
+                    </div>
+                    <div class="col-md-6">
+                        <div class="o_ext_carte h-100">
+                            <div t-if="prochain_avis" class="mb-2">
+                                <div class="text-muted small">Échéance à régler</div>
+                                <b t-out="fmt_eur(prochain_avis.montant_restant)"/>
+                                le <t t-out="fmt_date(prochain_avis.date_echeance)"/>
+                                (<a t-attf-href="/extranet/location/avis/#{prochain_avis.id}">avis <t t-out="prochain_avis.name"/></a>)
+                            </div>
+                            <div t-if="derniere_quittance">
+                                <div class="text-muted small">Dernière quittance</div>
+                                <a t-attf-href="/extranet/location/quittance/#{derniere_quittance.id}">
+                                    <i class="fa fa-file-pdf-o me-1"/><t t-out="derniere_quittance.libelle_periode()"/></a>
+                            </div>
+                            <p t-if="not (prochain_avis or derniere_quittance)" class="mb-0">Aucune échéance en attente.</p>
+                        </div>
+                    </div>
+                </div>
+            </t>
+        </t>
+    </template>
+
+    <!-- ================================================================== -->
+    <!-- Espace du bailleur                                                  -->
+    <!-- ================================================================== -->
+    <template id="page_locatif_biens" name="Extranet gestion locative : mes biens">
+        <t t-call="coproerp_extranet_locatif.locatif_layout">
+            <h2 class="o_ext_titre">Mes biens</h2>
+            <t t-foreach="mandats" t-as="mandat">
+                <div class="o_ext_immeuble_entete">Mandat <t t-out="mandat.name"/> · honoraires <t t-out="'%g' % mandat.taux_honoraires"/> % TTC</div>
+                <t t-foreach="mandat.bien_ids" t-as="bien">
+                    <t t-set="bail" t-value="bien.bail_en_cours_id"/>
+                    <div class="o_ext_carte mb-3">
+                        <h5 class="o_ext_carte_titre mb-1" t-out="bien.name"/>
+                        <div class="small text-muted mb-2" t-out="bien.adresse_complete()"/>
+                        <t t-if="bail">
+                            <div>Loué à <b t-out="', '.join(bail.locataires().mapped('name'))"/>
+                                depuis le <t t-out="fmt_date(bail.date_debut)"/></div>
+                            <div>Loyer <t t-out="fmt_eur(bail.loyer_hc)"/> hors charges + <t t-out="fmt_eur(bail.charges)"/> de charges par mois</div>
+                            <div t-if="bail.solde &gt; 0.005 and bail.jours_retard" class="text-danger mt-1">
+                                <i class="fa fa-exclamation-triangle me-1"/>Retard de paiement : <t t-out="fmt_eur(bail.solde)"/>
+                                (<t t-out="bail.jours_retard"/> jours). Votre gestionnaire s'en occupe.</div>
+                            <div t-else="" class="text-success mt-1"><i class="fa fa-check me-1"/>Loyers à jour</div>
+                        </t>
+                        <div t-else="" class="text-muted">Bien libre actuellement.</div>
+                    </div>
+                </t>
+            </t>
+        </t>
+    </template>
+
+    <template id="page_locatif_comptes_rendus" name="Extranet gestion locative : comptes rendus">
+        <t t-call="coproerp_extranet_locatif.locatif_layout">
+            <h2 class="o_ext_titre">Comptes rendus de gestion</h2>
+            <div class="o_ext_carte">
+                <table t-if="crgs" class="table table-sm mb-0">
+                    <thead><tr><th>Période</th><th class="text-end">Honoraires</th><th class="text-end">Solde en fin de période</th>
+                        <th class="text-end">Disponible</th><th/></tr></thead>
+                    <tbody>
+                        <tr t-foreach="crgs" t-as="crg">
+                            <td>Du <t t-out="fmt_date(crg.date_debut)"/> au <t t-out="fmt_date(crg.date_fin)"/></td>
+                            <td class="text-end" t-out="fmt_eur(crg.honoraires)"/>
+                            <td class="text-end" t-out="fmt_eur(crg.solde_fin)"/>
+                            <td class="text-end" t-out="fmt_eur(crg.disponible)"/>
+                            <td class="text-end"><a t-attf-href="/extranet/location/compte-rendu/#{crg.id}">
+                                <i class="fa fa-file-pdf-o"/> Télécharger</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p t-else="" class="mb-0">Aucun compte rendu publié pour le moment.</p>
+            </div>
+        </t>
+    </template>
+
+    <template id="page_locatif_virements" name="Extranet gestion locative : virements">
+        <t t-call="coproerp_extranet_locatif.locatif_layout">
+            <h2 class="o_ext_titre">Virements reçus</h2>
+            <div class="o_ext_carte">
+                <table t-if="virements" class="table table-sm mb-0">
+                    <thead><tr><th>Date</th><th>Compte crédité</th><th>Compte rendu</th><th class="text-end">Montant</th></tr></thead>
+                    <tbody>
+                        <tr t-foreach="virements" t-as="v">
+                            <td t-out="fmt_date(v.date)"/>
+                            <td t-out="iban_masque(v.iban)"/>
+                            <td><a t-if="v.compte_rendu_id" t-attf-href="/extranet/location/compte-rendu/#{v.compte_rendu_id.id}"
+                                   t-out="v.compte_rendu_id.name"/></td>
+                            <td class="text-end" t-out="fmt_eur(v.montant)"/>
+                        </tr>
+                    </tbody>
+                    <tfoot><tr><th colspan="3">Total</th><th class="text-end" t-out="fmt_eur(sum(virements.mapped('montant')))"/></tr></tfoot>
+                </table>
+                <p t-else="" class="mb-0">Aucun virement pour le moment.</p>
+            </div>
+        </t>
+    </template>
+
+    <template id="page_locatif_factures" name="Extranet gestion locative : factures payées">
+        <t t-call="coproerp_extranet_locatif.locatif_layout">
+            <h2 class="o_ext_titre">Factures payées pour votre compte</h2>
+            <div class="o_ext_carte">
+                <table t-if="factures" class="table table-sm mb-0">
+                    <thead><tr><th>Payée le</th><th>Fournisseur</th><th>Nature</th><th>Objet</th>
+                        <th class="text-end">Montant</th><th/></tr></thead>
+                    <tbody>
+                        <tr t-foreach="factures" t-as="f">
+                            <td t-out="fmt_date(f.date_paiement)"/>
+                            <td t-out="f.fournisseur_id.name"/>
+                            <td t-out="natures.get(f.categorie, '')"/>
+                            <td><t t-out="f.libelle"/><div t-if="f.bien_id" class="small text-muted" t-out="f.bien_id.name"/></td>
+                            <td class="text-end" t-out="fmt_eur(f.montant)"/>
+                            <td class="text-end"><a t-if="f.piece" t-attf-href="/extranet/location/facture/#{f.id}">
+                                <i class="fa fa-paperclip"/> Facture</a></td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p t-else="" class="mb-0">Aucune facture payée pour votre compte.</p>
+            </div>
+        </t>
+    </template>
+
+    <template id="page_locatif_revenus" name="Extranet gestion locative : revenus fonciers">
+        <t t-call="coproerp_extranet_locatif.locatif_layout">
+            <h2 class="o_ext_titre">Revenus fonciers</h2>
+            <div class="o_ext_carte">
+                <p>Pour chaque année : les loyers encaissés, les honoraires de gestion et les factures payées pour votre
+                    compte, avec des repères pour remplir votre déclaration de revenus fonciers.</p>
+                <ul class="list-unstyled mb-0">
+                    <li t-foreach="annees" t-as="annee" class="o_ext_document">
+                        <a t-attf-href="/extranet/location/revenus-fonciers/#{annee}">
+                            <i class="fa fa-file-pdf-o me-1"/>Récapitulatif <t t-out="annee"/></a>
+                        <span t-if="annee == today.year" class="small text-muted"> (année en cours, provisoire)</span>
+                    </li>
+                </ul>
+            </div>
+        </t>
+    </template>
+
+    <!-- ================================================================== -->
+    <!-- Espace du locataire                                                 -->
+    <!-- ================================================================== -->
+    <template id="page_locatif_loyers" name="Extranet gestion locative : loyers et quittances">
+        <t t-call="coproerp_extranet_locatif.locatif_layout">
+            <h2 class="o_ext_titre">Loyers et quittances</h2>
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <div class="o_ext_solde">
+                        <div class="o_ext_solde_label">Restant dû au <t t-out="fmt_date(today)"/></div>
+                        <div class="o_ext_solde_montant" t-out="fmt_eur(max(reste_du, 0.0))"/>
+                        <div class="o_ext_solde_sens">
+                            <t t-if="reste_du &gt; 0.005">à régler</t>
+                            <t t-elif="reste_du &lt; -0.005"><t t-out="fmt_eur(-reste_du)"/> en votre faveur, déduits de votre prochaine échéance</t>
+                            <t t-else="">à jour</t>
+                        </div>
+                    </div>
+                </div>
+                <div class="col-md-6">
+                    <div class="o_ext_carte h-100">
+                        <h5 class="o_ext_carte_titre">Pour payer</h5>
+                        <t t-if="dossier and dossier.banque_iban">
+                            <div>Virement à <b t-out="dossier.banque_titulaire or dossier.name"/></div>
+                            <div>IBAN <span class="text-nowrap" t-out="dossier.banque_iban"/></div>
+                            <div t-if="dossier.banque_bic">BIC <t t-out="dossier.banque_bic"/></div>
+                            <div class="small text-muted mt-1">Indiquez en référence le numéro de votre bail :
+                                <t t-out="', '.join(baux.mapped('name'))"/>.</div>
+                        </t>
+                        <p t-else="" class="mb-0">Votre gestionnaire vous indiquera les coordonnées de paiement.</p>
+                    </div>
+                </div>
+            </div>
+            <div class="o_ext_carte">
+                <table t-if="avis" class="table table-sm mb-0">
+                    <thead><tr><th>Avis</th><th>Objet</th><th>Échéance</th><th class="text-end">Montant</th>
+                        <th class="text-end">Restant dû</th><th>État</th><th/></tr></thead>
+                    <tbody>
+                        <tr t-foreach="avis" t-as="a">
+                            <td t-out="a.name"/>
+                            <td><t t-out="a.libelle_periode()"/><div t-if="len(baux) &gt; 1" class="small text-muted" t-out="a.bail_id.bien_id.name"/></td>
+                            <td t-out="fmt_date(a.date_echeance)"/>
+                            <td class="text-end" t-out="fmt_eur(a.montant_total)"/>
+                            <td class="text-end" t-out="fmt_eur(a.montant_restant)"/>
+                            <td t-out="label(a, 'etat')"/>
+                            <td class="text-end text-nowrap">
+                                <a t-attf-href="/extranet/location/avis/#{a.id}"><i class="fa fa-file-pdf-o"/> Avis</a>
+                                <a t-if="a.etat == 'payee' and a.montant_total &gt; 0" class="ms-2"
+                                   t-attf-href="/extranet/location/quittance/#{a.id}"><i class="fa fa-file-pdf-o"/> Quittance</a>
+                            </td>
+                        </tr>
+                    </tbody>
+                </table>
+                <p t-else="" class="mb-0">Aucun avis d'échéance pour le moment.</p>
+                <p class="small text-muted mt-2 mb-0">La quittance est disponible dès que l'échéance est entièrement payée.
+                    Pour une échéance payée en partie, demandez un reçu à votre gestionnaire.</p>
+            </div>
+        </t>
+    </template>
+
+    <template id="page_locatif_bail" name="Extranet gestion locative : mon bail">
+        <t t-call="coproerp_extranet_locatif.locatif_layout">
+            <h2 class="o_ext_titre">Mon bail et ses documents</h2>
+            <t t-foreach="baux" t-as="bail">
+                <div class="o_ext_carte mb-3">
+                    <h5 class="o_ext_carte_titre mb-1"><t t-out="bail.bien_id.name"/> – bail <t t-out="bail.name"/></h5>
+                    <div class="small text-muted mb-2" t-out="bail.bien_id.adresse_complete()"/>
+                    <div t-out="bail.libelle_type()"/>
+                    <div>Depuis le <t t-out="fmt_date(bail.date_debut)"/>
+                        <t t-if="bail.date_sortie"> – sortie le <t t-out="fmt_date(bail.date_sortie)"/></t></div>
+                    <div>Loyer <t t-out="fmt_eur(bail.loyer_hc)"/> hors charges + <t t-out="fmt_eur(bail.charges)"/> de charges
+                        par mois<t t-if="bail.depot_garantie"> · dépôt de garantie <t t-out="fmt_eur(bail.depot_garantie)"/></t></div>
+                    <div class="small text-muted">Bailleur : <t t-out="bail.proprietaire_id.name"/>, représenté par son gestionnaire</div>
+                </div>
+            </t>
+            <div class="o_ext_carte">
+                <h5 class="o_ext_carte_titre">Documents</h5>
+                <ul t-if="documents" class="list-unstyled mb-0">
+                    <li t-foreach="documents" t-as="d" class="o_ext_document d-flex justify-content-between">
+                        <a t-attf-href="/extranet/location/document/#{d[0]}/#{d[1].id}"><i class="fa fa-file-pdf-o me-1"/><t t-out="d[2]"/></a>
+                        <span class="small text-muted" t-out="fmt_date(d[3])"/>
+                    </li>
+                </ul>
+                <p t-else="" class="mb-0">Aucun document publié pour le moment.</p>
+            </div>
+        </t>
+    </template>
+</odoo>

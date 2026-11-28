@@ -1,7 +1,9 @@
-// Extranet copropriétaires : mise en forme
-$ext-nuit: #1f2d3d;
-$ext-accent: #1d5fa8;
-$ext-fond: #f3f5f8;
+// Extranet : mise en forme
+// Couleurs : changez ces quatre valeurs pour adapter l'extranet à votre charte.
+$ext-nuit: #2b6cb0;    // menu latéral, encadré du solde, panneau du cabinet sur la page de connexion
+$ext-actif: #1d5294;   // rubrique ouverte dans le menu latéral
+$ext-accent: #2563a8;  // boutons, liens des cartes, filets
+$ext-fond: #eef4fb;    // fond des pages
 
 .o_coproerp_extranet {
     background: $ext-fond;
@@ -22,7 +24,7 @@ $ext-fond: #f3f5f8;
 
     .o_ext_identite {
         padding: 0 1.25rem 1rem;
-        border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+        border-bottom: 1px solid rgba(255, 255, 255, 0.25);
         font-size: 0.9rem;
 
         .o_ext_nom {
@@ -36,7 +38,7 @@ $ext-fond: #f3f5f8;
         }
         .o_ext_adresse,
         .o_ext_qualite {
-            opacity: 0.8;
+            opacity: 0.9;
         }
     }
 
@@ -67,10 +69,10 @@ $ext-fond: #f3f5f8;
             font-size: 0.92rem;
         }
         a:hover {
-            background: rgba(255, 255, 255, 0.07);
+            background: rgba(255, 255, 255, 0.12);
         }
         a.active {
-            background: $ext-accent;
+            background: $ext-actif;
             color: #fff;
         }
         .o_ext_sous {
@@ -81,7 +83,7 @@ $ext-fond: #f3f5f8;
 
     .o_ext_badge_cs {
         background: #f0ad4e;
-        color: #1f2d3d;
+        color: #1a2b40;
         font-size: 0.7rem;
     }
 
@@ -193,7 +195,7 @@ $ext-fond: #f3f5f8;
         background: #fff;
         border-radius: 0.75rem;
         overflow: hidden;
-        box-shadow: 0 10px 40px rgba(31, 45, 61, 0.15);
+        box-shadow: 0 10px 40px rgba(43, 108, 176, 0.18);
     }
 
     .o_ext_cnx_cabinet {

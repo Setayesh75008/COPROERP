@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<odoo>
+    <record id="view_mandat_form_extranet" model="ir.ui.view">
+        <field name="name">coproerp.locatif.mandat.form.extranet</field>
+        <field name="model">coproerp.locatif.mandat</field>
+        <field name="inherit_id" ref="coproerp_locatif.view_mandat_form"/>
+        <field name="arch" type="xml">
+            <xpath expr="//header/field[@name='etat']" position="before">
+                <button name="action_donner_acces_extranet" type="object" string="Donner accès à l'extranet"
+                        invisible="etat != 'actif' or extranet_actif"/>
+                <button name="action_donner_acces_extranet" type="object" string="Renvoyer l'invitation"
+                        invisible="not extranet_actif"/>
+                <button name="action_retirer_acces_extranet" type="object" string="Retirer l'accès à l'extranet"
+                        invisible="not extranet_actif"
+                        confirm="Le propriétaire ne verra plus ce mandat sur l'extranet. Continuer ?"/>
+            </xpath>
+            <xpath expr="//field[@name='iban_proprietaire']" position="after">
+                <field name="extranet_actif" readonly="1"/>
+            </xpath>
+        </field>
+    </record>
+</odoo>

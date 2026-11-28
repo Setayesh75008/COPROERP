@@ -13,7 +13,7 @@ les copropriétaires de l'immeuble et aux documents réservés.
     "author": "SSB AVOCAT",
     "website": "https://www.ssb-avocat.fr",
     "category": "Real Estate",
-    "version": "19.0.1.1.1",
+    "version": "19.0.1.1.2",
     "license": "LGPL-3",
     "depends": [
         "portal",
